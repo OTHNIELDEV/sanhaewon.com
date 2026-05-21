@@ -15,7 +15,7 @@ const Navigation = () => {
         { name: '갈렙3927', path: '/library-2' },
         { name: '갈렙FLIX', path: '/caleb-flix' },
         { name: '갈렙AI', path: '/caleb-ai' },
-        { name: 'BARAK아카데미', path: 'http://localhost:3000' },
+        { name: 'BARAK아카데미', path: 'https://barak.ac' },
         { name: '제이합TV', path: '/ministry' },
         { name: '후원·문의', path: '/support-contact' },
     ];
@@ -49,7 +49,7 @@ const Navigation = () => {
                             return (
                                 <li key={link.path}>
                                     {isExternal ? (
-                                        <a href={link.path} style={commonStyles}>
+                                        <a href={link.path} target="_blank" rel="noopener noreferrer" style={commonStyles}>
                                             {link.name}
                                         </a>
                                     ) : (
@@ -174,6 +174,8 @@ const Navigation = () => {
                                     {isExternal ? (
                                         <a
                                             href={link.path}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             onClick={() => setIsOpen(false)}
                                             style={commonStyles}
                                         >
