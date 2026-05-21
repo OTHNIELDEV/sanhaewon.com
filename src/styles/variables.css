@@ -1,0 +1,36 @@
+:root {
+  /* Colors */
+  --color-primary: #2C3E50; /* Deep Navy - Reverence */
+  --color-secondary: #D4AF37; /* Muted Gold - Heritage */
+  --color-accent: #E6D5B8; /* Beige - Softness */
+  
+  --color-bg: #F9F8F5; /* Warm White */
+  --color-bg-alt: #F2EFE9; /* Slightly darker warm white */
+  --color-white: #FFFFFF;
+  
+  --color-text: #2D2D2D;
+  --color-text-light: #5F5F5F;
+  --color-text-muted: #8C8C8C;
+
+  /* Typography */
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: 'Noto Serif KR', serif;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 4rem;
+  --spacing-xxl: 8rem;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+  /* Border Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+}
