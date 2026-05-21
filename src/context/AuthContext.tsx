@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, useMemo } from 'react';
-import { supabase } from '../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 
 export interface User {
@@ -28,6 +28,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 async function loadProfile(session: Session | null): Promise<User | null> {
+    if (!isSupabaseConfigured) return null;
     if (!session?.user) return null;
     const { data, error } = await supabase
         .from('profiles')
@@ -59,6 +60,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     useEffect(() => {
         let mounted = true;
 
+        if (!isSupabaseConfigured) {
+            setLoading(false);
+            return () => {
+                mounted = false;
+            };
+        }
+
         supabase.auth.getSession().then(({ data: { session } }) => {
             if (!mounted) return;
             loadProfile(session).then((u) => {
@@ -82,12 +90,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, []);
 
     const login = async (email: string, password: string) => {
+        if (!isSupabaseConfigured) {
+            return { success: false, message: 'Supabase 환경변수가 설정되지 않았습니다.' };
+        }
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) return { success: false, message: error.message };
         return { success: true };
     };
 
     const signup = async (email: string, password: string, name: string) => {
+        if (!isSupabaseConfigured) {
+            return { success: false, message: 'Supabase 환경변수가 설정되지 않았습니다.' };
+        }
         const username = email.split('@')[0];
         const { error } = await supabase.auth.signUp({
             email,
@@ -99,6 +113,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const signInWithGoogle = async () => {
+        if (!isSupabaseConfigured) {
+            return { success: false, message: 'Supabase 환경변수가 설정되지 않았습니다.' };
+        }
         const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: { redirectTo: `${window.location.origin}/` },
@@ -108,7 +125,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const logout = async () => {
-        await supabase.auth.signOut();
+        if (isSupabaseConfigured) {
+            await supabase.auth.signOut();
+        }
         setUser(null);
     };
 
