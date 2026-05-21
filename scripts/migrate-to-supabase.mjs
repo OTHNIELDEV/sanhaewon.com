@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * One-shot migration: public/caleb_data_2.js + StorageService SEED_SERMONS
+ * One-shot migration: scripts/data/caleb_categorized_data.csv + seed sermons
  * into the Supabase tables created by 20260518000001_initial_schema.sql.
  *
  * Run with the SERVICE ROLE key (bypasses RLS) — never with the anon key.
  *
  * Required env (.env.local at project root):
  *   SUPABASE_URL=https://...supabase.co
+ *     or VITE_SUPABASE_URL=https://...supabase.co
  *   SUPABASE_SERVICE_ROLE_KEY=eyJ...
  *
  * Usage:
@@ -22,24 +23,76 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.join(__dirname, '..');
 const CHUNK = 500;
 
-const url = process.env.SUPABASE_URL;
+const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !serviceKey) {
-    console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in env.');
+    console.error('Missing SUPABASE_URL/VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in env.');
     process.exit(1);
 }
 const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
 
 // ---------------------------------------------------------------------------
-// 1. library_items: parse public/caleb_data_2.js (window.CALEB_LIBRARY_2_DATA = [...])
+// 1. library_items: parse scripts/data/caleb_categorized_data.csv
 // ---------------------------------------------------------------------------
-async function migrateLibrary() {
-    const file = path.join(PROJECT_ROOT, 'public', 'caleb_data_2.js');
-    const raw = await fs.readFile(file, 'utf8');
-    const match = raw.match(/window\.CALEB_LIBRARY_2_DATA\s*=\s*(\[[\s\S]*\])\s*;?\s*$/);
-    if (!match) throw new Error('Cannot extract CALEB_LIBRARY_2_DATA from JS file');
+function parseCSV(content) {
+    const rows = [];
+    let currentCell = '';
+    let currentRow = [];
+    let inQuotes = false;
 
-    const items = JSON.parse(match[1]);
+    for (let i = 0; i < content.length; i += 1) {
+        const char = content[i];
+        const nextChar = content[i + 1];
+
+        if (char === '"') {
+            if (inQuotes && nextChar === '"') {
+                currentCell += '"';
+                i += 1;
+            } else {
+                inQuotes = !inQuotes;
+            }
+        } else if (char === ',' && !inQuotes) {
+            currentRow.push(currentCell.trim());
+            currentCell = '';
+        } else if ((char === '\n' || char === '\r') && !inQuotes) {
+            if (currentCell || currentRow.length > 0) {
+                currentRow.push(currentCell.trim());
+                rows.push(currentRow);
+            }
+            currentRow = [];
+            currentCell = '';
+            if (char === '\r' && nextChar === '\n') i += 1;
+        } else {
+            currentCell += char;
+        }
+    }
+
+    if (currentCell || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        rows.push(currentRow);
+    }
+
+    return rows;
+}
+
+async function readLibraryItems() {
+    const file = path.join(PROJECT_ROOT, 'scripts', 'data', 'caleb_categorized_data.csv');
+    let raw = await fs.readFile(file, 'utf8');
+    if (raw.charCodeAt(0) === 0xfeff) raw = raw.slice(1);
+
+    const parsed = parseCSV(raw);
+    const headers = parsed[0].map((h) => h.trim().replace(/^\ufeff/, ''));
+    return parsed.slice(1).map((row) => {
+        const item = {};
+        headers.forEach((header, index) => {
+            item[header] = typeof row[index] === 'string' ? row[index].trim() : '';
+        });
+        return item;
+    });
+}
+
+async function migrateLibrary() {
+    const items = await readLibraryItems();
     console.log(`Library: parsed ${items.length} items`);
 
     const rows = items.map((it) => ({
