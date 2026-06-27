@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ExitWise · 결제 안내</title>
+<style>
+  :root {
+    --bg: #0d0b08;
+    --card: #16130d;
+    --card-2: #1d1810;
+    --line: #2a2418;
+    --gold: #d4af37;
+    --gold-soft: #e6cd7a;
+    --text: #f4efe6;
+    --text-mut: #a79f8e;
+    --text-dim: #7a7264;
+    --ok: #6fcf97;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Roboto, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 20px 96px; }
+
+  /* Header */
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .brand .logo { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .brand .logo b { color: var(--gold); }
+  .brand .tag { font-size: 10px; letter-spacing: 2px; color: var(--text-dim); border-left: 1px solid var(--line); padding-left: 12px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; margin: 28px 0 10px; }
+  .lead { color: var(--text-mut); font-size: 15px; max-width: 640px; }
+
+  /* Section */
+  section { margin-top: 44px; }
+  .eyebrow { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+  h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 16px; }
+
+  /* Principle pill */
+  .principle {
+    background: linear-gradient(135deg, rgba(212,175,55,0.10), rgba(212,175,55,0.02));
+    border: 1px solid rgba(212,175,55,0.35);
+    border-radius: 16px;
+    padding: 22px 24px;
+    font-size: 16px;
+  }
+  .principle b { color: var(--gold-soft); }
+
+  /* Card grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+  }
+  .card.feature { border-color: rgba(212,175,55,0.45); position: relative; }
+  .card .ribbon {
+    position: absolute; top: -11px; left: 22px;
+    background: var(--gold); color: #1a1505; font-size: 11px; font-weight: 800;
+    padding: 4px 12px; border-radius: 999px; letter-spacing: 0.5px;
+  }
+  .card h3 { font-size: 14px; color: var(--gold); letter-spacing: 1px; margin-bottom: 4px; }
+  .card .seg { font-size: 12px; color: var(--text-dim); margin-bottom: 14px; }
+  .card .price { font-size: 24px; font-weight: 800; margin-bottom: 2px; }
+  .card .setup { font-size: 12px; color: var(--text-mut); margin-bottom: 16px; }
+  .card .pay-line { display: flex; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .card .pay-line span.k { color: var(--text-dim); min-width: 64px; }
+  .card .pay-line span.v { color: var(--text); flex: 1; }
+
+  /* Comparison table */
+  .table { width: 100%; border-collapse: collapse; font-size: 13.5px; overflow: hidden; border-radius: 14px; }
+  .table th, .table td { padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  .table thead th { background: var(--card-2); color: var(--gold-soft); font-weight: 700; font-size: 12px; }
+  .table td:first-child { color: var(--text-mut); }
+  .table tr:last-child td { border-bottom: none; }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+  .pill.good { background: rgba(111,207,151,0.15); color: var(--ok); }
+  .pill.warn { background: rgba(212,175,55,0.15); color: var(--gold-soft); }
+  .pill.bad  { background: rgba(255,107,107,0.13); color: #ff8f8f; }
+
+  /* Steps */
+  .steps { display: grid; gap: 12px; }
+  .step { display: flex; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .step .n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(212,175,55,0.14); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+  .step .body h4 { font-size: 15px; margin-bottom: 3px; }
+  .step .body p { font-size: 13.5px; color: var(--text-mut); }
+
+  /* Notice box */
+  .notice {
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    font-size: 13.5px;
+    color: var(--text-mut);
+  }
+  .notice ul { list-style: none; }
+  .notice li { padding: 6px 0 6px 22px; position: relative; }
+  .notice li::before { content: "✓"; position: absolute; left: 0; color: var(--gold); font-weight: 700; }
+  .notice b { color: var(--text); }
+
+  /* CTA */
+  .cta { margin-top: 48px; text-align: center; }
+  .cta a {
+    display: inline-block; background: var(--gold); color: #1a1505;
+    font-weight: 800; font-size: 15px; padding: 16px 40px; border-radius: 14px;
+    text-decoration: none; letter-spacing: 0.3px;
+  }
+  .cta .sub { margin-top: 12px; font-size: 12.5px; color: var(--text-dim); }
+
+  .foot { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-dim); }
+  .foot b { color: var(--text-mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="logo">Exit<b>Wise</b></div>
+    <div class="tag">AI REAL ESTATE WEALTH MANAGEMENT</div>
+  </div>
+
+  <h1>결제 안내</h1>
+  <p class="lead">
+    ExitWise는 기업 고객을 위한 화이트라벨 SaaS입니다. 도입 규모에 맞춰 <b style="color:var(--gold-soft)">셋업비</b>와
+    <b style="color:var(--gold-soft)">월 구독료</b>를 나누어 청구하며, 모든 거래는 세금계산서가 발행됩니다. (표기 금액 VAT 별도)
+  </p>
+
+  <!-- 핵심 원칙 -->
+  <section>
+    <div class="eyebrow">Payment Principle</div>
+    <div class="principle">
+      <b>셋업비</b>는 세금계산서 발행 후 <b>계좌이체</b>로,
+      <b>월 구독료</b>는 <b>자동결제(카드 또는 CMS 자동이체)</b>로 받습니다.<br />
+      도입 규모가 클수록 <b>연납 + 계좌이체</b>를 권장하며, 연납 시 할인 혜택을 드립니다.
+    </div>
+  </section>
+
+  <!-- 티어별 결제 방식 -->
+  <section>
+    <div class="eyebrow">By Plan</div>
+    <h2>플랜별 결제 방식</h2>
+    <div class="grid">
+
+      <div class="card">
+        <h3>CO-BRAND · 코브랜드</h3>
+        <div class="seg">개별 중개사무소 · 소형 팀 (10~30석)</div>
+        <div class="price">월 100~200만</div>
+        <div class="setup">셋업 500만~1,500만 · VAT 별도</div>
+        <div class="pay-line"><span class="k">셋업비</span><span class="v">세금계산서 후 계좌이체 (선금 50% / 오픈 후 50%)</span></div>
+        <div class="pay-line"><span class="k">월 구독</span><span class="v">카드 정기결제 또는 CMS 자동이체</span></div>
+        <div class="pay-line"><span class="k">권장</span><span class="v">자동결제로 미납·이탈 방지</span></div>
+      </div>
+
+      <div class="card feature">
+        <div class="ribbon">가장 많이 선택</div>
+        <h3>FULL WL · 풀 화이트라벨</h3>
+        <div class="seg">중개법인 · 자산운용 팀 · 중형 사무소 (~50석)</div>
+        <div class="price">월 300~800만</div>
+        <div class="setup">셋업 3,000만~8,000만 · VAT 별도</div>
+        <div class="pay-line"><span class="k">셋업비</span><span class="v">세금계산서 + 계좌이체 (계약금/중도금/잔금 분할)</span></div>
+        <div class="pay-line"><span class="k">월 구독</span><span class="v">CMS 자동이체 권장 (카드는 옵션)</span></div>
+        <div class="pay-line"><span class="k">권장</span><span class="v">연납 시 약 8% 할인 · 카드 수수료 0</span></div>
+      </div>
+
+      <div class="card">
+        <h3>ENTERPRISE · 엔터프라이즈</h3>
+        <div class="seg">대형 자산운용 · 리츠 · 금융 · 로펌</div>
+        <div class="price">월 1,000만+</div>
+        <div class="setup">셋업 1억+ 또는 연 1억~3억 · VAT 별도</div>
+        <div class="pay-line"><span class="k">셋업비</span><span class="v">전액 세금계산서 + 계좌이체</span></div>
+        <div class="pay-line"><span class="k">월 구독</span><span class="v">연납 계좌이체 (별도 계약 조건)</span></div>
+        <div class="pay-line"><span class="k">권장</span><span class="v">전담 매니저 · SLA 기준 청구 협의</span></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;">
+        <h3 style="color:var(--gold-soft)">왜 이렇게 받나요?</h3>
+        <p style="font-size:13.5px;color:var(--text-mut);margin-top:8px;">
+          고단가 B2B에서는 카드 수수료(2.2~3.3%)가 그대로 마진 손실이 되고,
+          법인카드 한도로 큰 금액 승인이 어렵습니다. 셋업비는 계좌이체로,
+          반복되는 월정액만 자동결제로 묶어 <b style="color:var(--text)">수수료·미납·운영부담</b>을 동시에 줄입니다.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 결제수단 비교 -->
+  <section>
+    <div class="eyebrow">Comparison</div>
+    <h2>결제 수단 비교</h2>
+    <table class="table">
+      <thead>
+        <tr><th>항목</th><th>카드 정기결제</th><th>계좌이체 (수동)</th><th>CMS 자동이체</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>수수료</td><td><span class="pill bad">2.2~3.3%</span></td><td><span class="pill good">거의 0</span></td><td><span class="pill warn">건당 200~500원</span></td></tr>
+        <tr><td>고액 결제</td><td><span class="pill bad">한도·승인 거절 잦음</span></td><td><span class="pill good">무관</span></td><td><span class="pill good">무관</span></td></tr>
+        <tr><td>세금계산서</td><td>별도 발행</td><td>자연스러움</td><td>자연스러움</td></tr>
+        <tr><td>미납 관리</td><td><span class="pill good">자동</span></td><td><span class="pill bad">수동 추심</span></td><td><span class="pill good">자동</span></td></tr>
+        <tr><td>적합 구간</td><td>소형 월정액</td><td>셋업비·연납</td><td>중·대형 월정액</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 절차 -->
+  <section>
+    <div class="eyebrow">Process</div>
+    <h2>도입 ~ 결제 절차</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div class="body"><h4>도입 상담 · 견적 확정</h4><p>규모·기능·물량·계약 조건에 따라 제안 견적을 확정합니다. (표기 금액은 출발 앵커이며 VAT 별도)</p></div></div>
+      <div class="step"><div class="n">2</div><div class="body"><h4>계약 체결 · 세금계산서 발행</h4><p>결제일·연체 조항·서비스 중단 조건을 계약서에 명문화하고, 셋업비 선금에 대한 세금계산서를 발행합니다.</p></div></div>
+      <div class="step"><div class="n">3</div><div class="body"><h4>셋업비 계좌이체</h4><p>선금 50% 입금 후 구축을 시작하고, 오픈 시점에 잔금 50%를 청구합니다.</p></div></div>
+      <div class="step"><div class="n">4</div><div class="body"><h4>월 구독 자동결제 등록</h4><p>오픈과 함께 카드 정기결제 또는 CMS 자동이체를 등록합니다. 연납 선택 시 약 8% 할인.</p></div></div>
+      <div class="step"><div class="n">5</div><div class="body"><h4>매월 자동 청구 · 세금계산서</h4><p>매월 약정일에 자동 청구되며, 청구와 동시에 세금계산서가 발행됩니다.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 안내 -->
+  <section>
+    <div class="eyebrow">Notes</div>
+    <h2>결제 약관 요약</h2>
+    <div class="notice">
+      <ul>
+        <li><b>VAT 별도:</b> 모든 표기 금액은 부가가치세 10% 별도이며, 세금계산서를 발행합니다.</li>
+        <li><b>셋업비:</b> 계약 시 세금계산서 발행 후 계좌이체 (선금 50% / 오픈 후 50%). 셋업비는 구축 착수 후 환불되지 않습니다.</li>
+        <li><b>월 구독료:</b> 자동결제(카드) 또는 CMS 자동이체. 매월 약정일 자동 청구.</li>
+        <li><b>연납 할인:</b> 월 구독료 12개월분을 일괄 결제 시 약 8% 할인. (예: 월 800만 → 연납 약 8,800만)</li>
+        <li><b>연체:</b> 미납 시 연체 이자가 부과되며, 미납 7일 경과 시 서비스가 일시 정지될 수 있습니다.</li>
+        <li><b>엔터프라이즈:</b> 결제 주기·청구 방식은 별도 계약 조건에 따릅니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="cta">
+    <a href="#">도입 상담 신청</a>
+    <div class="sub">표기 금액은 출발 앵커이며 확정 요율이 아닙니다. 규모·기능·물량·계약 조건에 따라 제안 견적으로 확정됩니다. (VAT 별도)</div>
+  </div>
+
+  <div class="foot">
+    <b>ExitWise</b> · AI Real Estate Wealth Management — 결제 관련 문의는 도입 상담을 통해 안내드립니다.
+  </div>
+
+</div>
+</body>
+</html>
